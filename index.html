@@ -1,0 +1,222 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>C&W Quiz Arena | Cushman & Wakefield</title>
+  <meta name="description" content="Interactive KBC-style quiz platform by Cushman & Wakefield. Create, share, and compete.">
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@400;600;700;800;900&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+  <script src="https://cdn.jsdelivr.net/npm/lz-string@1.5.0/libs/lz-string.min.js"></script>
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+  <!-- Particle Background -->
+  <canvas id="particles-canvas"></canvas>
+
+  <!-- ═══════════ HOME VIEW ═══════════ -->
+  <div id="view-home" class="view active">
+    <div class="home-container">
+      <div class="brand-header">
+        <div class="cw-logo">
+          <div class="cw-icon"></div>
+          <span>CUSHMAN &amp; WAKEFIELD</span>
+        </div>
+      </div>
+      <div class="hero-section">
+        <h1 class="hero-title">
+          <span class="title-line">QUIZ</span>
+          <span class="title-line gold">ARENA</span>
+        </h1>
+        <p class="hero-subtitle">Test your knowledge. Win the challenge.</p>
+        <div class="home-actions">
+          <button id="btn-create-quiz" class="btn-primary btn-glow">
+            <span>🎯</span> Create New Quiz
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ QUIZ CREATOR VIEW ═══════════ -->
+  <div id="view-creator" class="view">
+    <div class="creator-container">
+      <div class="creator-header">
+        <h1>Create Your <span class="gold-text">Quiz</span></h1>
+        <p>Build questions, add images, and share with your team</p>
+      </div>
+      <div class="creator-form" id="creator-form">
+        <!-- Quiz Title -->
+        <div class="form-card">
+          <div class="form-group">
+            <label for="quiz-title">Quiz Title</label>
+            <input type="text" id="quiz-title" placeholder="e.g., Weekly Knowledge Challenge — Week 32">
+          </div>
+        </div>
+
+        <!-- Questions Container -->
+        <div id="questions-container"></div>
+
+        <!-- Add Question Button -->
+        <button id="btn-add-question" class="add-question-btn">
+          ＋ Add Question
+        </button>
+
+        <!-- Creator Actions -->
+        <div class="creator-actions">
+          <button id="btn-back-home" class="btn-secondary">← Back</button>
+          <button id="btn-generate-link" class="btn-primary">
+            <span>🔗</span> Generate Shareable Link
+          </button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ NAME GATE VIEW ═══════════ -->
+  <div id="view-gate" class="view">
+    <div class="gate-container">
+      <div class="brand-header">
+        <div class="cw-logo">
+          <div class="cw-icon"></div>
+          <span>CUSHMAN &amp; WAKEFIELD</span>
+        </div>
+      </div>
+      <div class="gate-icon">🏆</div>
+      <h1>Welcome to</h1>
+      <div class="quiz-title-display" id="gate-quiz-title"></div>
+      <div class="quiz-meta" id="gate-quiz-meta"></div>
+      <div class="gate-form">
+        <input type="text" id="participant-name" placeholder="Enter your full name to begin...">
+        <button id="btn-start-quiz" class="btn-primary btn-glow">
+          <span>🚀</span> Start Quiz
+        </button>
+      </div>
+      <div id="already-attempted-msg" class="already-attempted" style="display:none;">
+        <h3>⚠️ Already Attempted</h3>
+        <p>You have already completed this quiz.</p>
+        <div class="prev-score" id="prev-score-display"></div>
+        <p style="color: var(--text-muted); font-size: 0.85rem;">Your previous score</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ QUIZ PLAYER VIEW ═══════════ -->
+  <div id="view-player" class="view">
+    <div class="player-container">
+      <div class="player-main">
+        <!-- Top Bar -->
+        <div class="player-top-bar">
+          <div class="player-info">
+            <div class="player-avatar" id="player-avatar"></div>
+            <span class="player-name" id="player-name-display"></span>
+          </div>
+          <div class="question-counter">
+            <span class="current-q" id="current-q-num">1</span>
+            <span id="total-q-num">/ 10</span>
+          </div>
+        </div>
+
+        <!-- Timer Bar -->
+        <div class="timer-bar-wrapper">
+          <div class="timer-bar" id="timer-bar"></div>
+        </div>
+
+        <!-- Question Card -->
+        <div class="question-card" id="question-card">
+          <img class="question-image" id="question-image" style="display:none;" alt="Question image">
+          <div class="question-text" id="question-text"></div>
+        </div>
+
+        <!-- Options (for objective) -->
+        <div class="options-container" id="options-container"></div>
+
+        <!-- Subjective Input (for subjective) -->
+        <div class="subjective-input-wrapper" id="subjective-wrapper" style="display:none;">
+          <textarea class="subjective-input" id="subjective-answer" placeholder="Type your answer here..." rows="3"></textarea>
+        </div>
+
+        <!-- Player Actions -->
+        <div class="player-actions">
+          <button id="btn-lock-answer" class="btn-lock" disabled>🔒 Lock Answer</button>
+          <button id="btn-next-question" class="btn-lock btn-next" style="display:none;">Next →</button>
+        </div>
+      </div>
+
+      <!-- Money Ladder -->
+      <div class="money-ladder" id="money-ladder">
+        <h4>Prize Ladder</h4>
+        <div id="ladder-items"></div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ═══════════ RESULTS VIEW ═══════════ -->
+  <div id="view-results" class="view">
+    <div class="results-container">
+      <div class="results-trophy" id="results-trophy">🏆</div>
+      <h1 class="results-title">Quiz Complete!</h1>
+      <div class="results-player-name" id="results-player-name"></div>
+
+      <div class="score-card">
+        <div class="score-big" id="score-big">0</div>
+        <div class="score-label" id="score-out-of">out of 100</div>
+        <div class="score-breakdown">
+          <div class="breakdown-item">
+            <div class="breakdown-value correct-val" id="breakdown-correct">0</div>
+            <div class="breakdown-label">Correct</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-value wrong-val" id="breakdown-wrong">0</div>
+            <div class="breakdown-label">Wrong</div>
+          </div>
+          <div class="breakdown-item">
+            <div class="breakdown-value total-val" id="breakdown-total">0</div>
+            <div class="breakdown-label">Questions</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- Detail Breakdown -->
+      <div class="results-detail" id="results-detail">
+        <div class="results-detail-header">📋 Question-wise Breakdown</div>
+      </div>
+
+      <button id="btn-results-home" class="btn-secondary" style="margin-top: 16px;">← Back to Home</button>
+    </div>
+  </div>
+
+  <!-- ═══════════ SHARE MODAL ═══════════ -->
+  <div class="modal-overlay" id="share-modal">
+    <div class="modal-content">
+      <button class="modal-close" id="modal-close">✕</button>
+      <h2>🔗 Share Your Quiz</h2>
+      <p class="modal-subtitle">Send this link to your team to start the challenge</p>
+      <div class="share-link-box">
+        <input type="text" id="share-link-input" readonly>
+        <button class="btn-copy" id="btn-copy-link">📋 Copy</button>
+      </div>
+      <div class="share-buttons">
+        <button class="share-btn whatsapp" id="btn-share-whatsapp">
+          💬 WhatsApp
+        </button>
+        <button class="share-btn email" id="btn-share-email">
+          ✉️ Email
+        </button>
+      </div>
+    </div>
+  </div>
+
+  <!-- Confetti Canvas -->
+  <canvas id="confetti-canvas"></canvas>
+
+  <!-- Sound Toggle -->
+  <button class="sound-toggle" id="sound-toggle" title="Toggle Sound">🔊</button>
+
+  <!-- Toast -->
+  <div class="toast" id="toast"></div>
+
+  <script src="app.js"></script>
+</body>
+</html>
